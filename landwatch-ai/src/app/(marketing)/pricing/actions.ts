@@ -17,6 +17,10 @@ export async function createCheckoutSession(priceId: string, plan: 'STANDARD' | 
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing`,
+    phone_number_collection: { enabled: true },
+    automatic_tax: { enabled: true },
+    payment_method_types: ['card', 'link'],
+    // Stripe Checkout will offer cards globally; Link supports many regions
     metadata: {
       plan,
       ...(userId ? { userId } : {}),

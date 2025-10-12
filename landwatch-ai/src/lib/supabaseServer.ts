@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseServiceClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
 export async function createClientSupabaseServer() {
@@ -22,3 +23,12 @@ export async function createClientSupabaseServer() {
 
 export const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+export function createClientSupabaseService() {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error('Service role not configured');
+  }
+  return createSupabaseServiceClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}

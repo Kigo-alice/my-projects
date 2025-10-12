@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClientSupabaseServer } from '@/lib/supabaseServer';
 import MapSection from './MapSection';
 import InsightPanel from './InsightPanel';
+import DashboardWeather from './DashboardWeather';
 
 export default async function DashboardPage() {
   const supabase = await createClientSupabaseServer();
@@ -27,11 +28,11 @@ export default async function DashboardPage() {
         </div>
         <div className="p-4 border rounded-lg dark:border-neutral-800">
           <div className="text-sm text-neutral-500">Vegetation Index (NDVI)</div>
-          <div className="text-3xl font-semibold">--</div>
+          <div className="text-3xl font-semibold">Live</div>
         </div>
         <div className="p-4 border rounded-lg dark:border-neutral-800">
           <div className="text-sm text-neutral-500">Moisture / Weather</div>
-          <div className="text-3xl font-semibold">--</div>
+          <div className="mt-2"><DashboardWeather /></div>
         </div>
       </div>
       <div className="p-4 border rounded-lg dark:border-neutral-800">
