@@ -1,23 +1,44 @@
-# Landwatch AI
+# Landwatch AI (TerraMind AI)
 
-MVP for soil and land health analysis using Next.js, Supabase, OpenAI/Anthropic, Stripe, and Leaflet.
+MVP with Next.js frontend and FastAPI backend.
 
-## Setup
+## Running locally
 
-1. Copy `.env.example` to `.env.local` and fill keys:
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` and `AI_PROVIDER`
-   - `STRIPE_SECRET_KEY`, `STRIPE_PRICE_STANDARD`, `STRIPE_PRICE_PREMIUM`, `STRIPE_WEBHOOK_SECRET`
-   - `NEXT_PUBLIC_MAPBOX_TOKEN` (optional for Mapbox)
-2. Run:
+1. Backend (FastAPI)
+
 ```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn backend.main:APP --reload --port 8000
+```
+
+2. Frontend (Next.js)
+
+```bash
+cd ../
+export NEXT_PUBLIC_APP_URL=http://localhost:3000
+export NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+# Configure Supabase and Stripe if available
 npm install
 npm run dev
 ```
-3. Configure Supabase Auth URL and redirect to `/api/auth/callback`.
-4. Configure Stripe products/prices and webhook to `/api/stripe/webhook`.
 
-## Notes
-- Image analysis: `POST /api/analyze` with `file` (FormData) and optional `lat`, `lon`.
-- Insight assistant: `POST /api/insights` with soil data JSON.
-- NDVI route is mocked; integrate Sentinel Hub later.
+### Environment variables
+
+Set these in your deployment environment:
+
+- `NEXT_PUBLIC_APP_URL` – public URL of the frontend (e.g. https://landwatch.ai)
+- `NEXT_PUBLIC_BACKEND_URL` – publicly reachable FastAPI URL
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `OPENAI_API_KEY` (optional: for natural-language insights)
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STANDARD`, `STRIPE_PRICE_PREMIUM`
+- `OPEN_METEO_API_BASE` (optional override)
+- `OPEN_API_KEY` (optional: to protect open API)
+
+### Deployment
+
+- Frontend: Vercel recommended
+- Backend: Render/Railway/Fly.io (expose port 8000)
+- Stripe: configure Checkout prices and webhook to `/api/stripe/webhook`
+

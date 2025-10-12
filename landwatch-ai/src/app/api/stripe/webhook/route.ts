@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
+import { createClientSupabaseService, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } from '@/lib/supabaseServer';
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -18,10 +19,25 @@ export async function POST(req: Request) {
 
   switch (event.type) {
     case 'checkout.session.completed':
-      // TODO: mark user as subscribed in DB
+      try {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const plan = session.metadata?.plan as 'STANDARD' | 'PREMIUM' | undefined;
+        const userId = session.metadata?.userId as string | undefined;
+        if (plan && userId && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+          const svc = createClientSupabaseService();
+          await svc.from('subscriptions').upsert({ user_id: userId, plan, active: true, checkout_session_id: session.id });
+        }
+      } catch {}
       break;
     case 'customer.subscription.deleted':
-      // TODO: mark user as unsubscribed
+      try {
+        const sub = event.data.object as Stripe.Subscription;
+        const userId = (sub.metadata?.userId as string | undefined) || undefined;
+        if (userId && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+          const svc = createClientSupabaseService();
+          await svc.from('subscriptions').update({ active: false }).eq('user_id', userId);
+        }
+      } catch {}
       break;
   }
 

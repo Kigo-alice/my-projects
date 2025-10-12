@@ -9,6 +9,7 @@ export default function UploadPage() {
   const [result, setResult] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [progress, setProgress] = useState<string[]>([]);
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] || null;
@@ -28,7 +29,24 @@ export default function UploadPage() {
     if (!file) return;
     setLoading(true);
     setError(null);
+    setProgress([]);
+    let ws: WebSocket | null = null;
     try {
+      try {
+        const base = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+        if (base) {
+          const wsBase = base.startsWith('https') ? base.replace('https', 'wss') : base.replace('http', 'ws');
+          ws = new WebSocket(`${wsBase}/ws/updates`);
+          ws.onmessage = (ev) => {
+            try {
+              const data = JSON.parse(ev.data);
+              if (data?.status) setProgress((p) => [...p, String(data.status)]);
+            } catch {
+              setProgress((p) => [...p, 'update']);
+            }
+          };
+        }
+      } catch {}
       const body = new FormData();
       body.append('file', file);
       if (coords) {
@@ -41,11 +59,16 @@ export default function UploadPage() {
       });
       if (!res.ok) throw new Error('Analysis failed');
       const json = await res.json();
+      // attach location to feed downstream insights
+      if (coords && typeof json === 'object') {
+        (json as any).location = coords;
+      }
       setResult(json);
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Something went wrong';
       setError(message);
     } finally {
+      try { ws?.close(); } catch {}
       setLoading(false);
     }
   };
@@ -62,6 +85,9 @@ export default function UploadPage() {
         {loading ? 'Analyzing…' : 'Analyze'}
       </button>
       {error && <div className="text-sm text-red-600">{error}</div>}
+      {progress.length > 0 && (
+        <div className="text-xs text-neutral-500">Progress: {progress.join(' → ')}</div>
+      )}
       {Boolean(result) && (
         <div className="p-4 border rounded-lg dark:border-neutral-800">
           <pre className="text-xs whitespace-pre-wrap">{JSON.stringify(result as Record<string, unknown>, null, 2)}</pre>

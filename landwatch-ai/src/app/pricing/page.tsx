@@ -22,6 +22,7 @@ export default function PricingPage() {
           <ul className="mt-2 text-sm list-disc pl-5">
             <li>Unlimited scans</li>
             <li>Full dashboard features</li>
+            <li>Global payments (card or supported wallets)</li>
           </ul>
           <form action={async () => {
             'use server';
@@ -38,6 +39,7 @@ export default function PricingPage() {
             <li>Unlimited use</li>
             <li>Advanced analytics</li>
             <li>Premium support</li>
+            <li>Priority data refresh</li>
           </ul>
           <form action={async () => {
             'use server';

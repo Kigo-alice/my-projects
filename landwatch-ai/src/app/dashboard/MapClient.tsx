@@ -17,11 +17,13 @@ export default function MapClient() {
 
   useEffect(() => {
     (async () => {
-      const res = await fetch('/api/geo/ndvi');
+      if (!position) return;
+      const [lat, lon] = position as [number, number];
+      const res = await fetch(`/api/geo/ndvi?lat=${lat}&lon=${lon}`);
       const json = await res.json();
       setNdvi(json.ndvi);
     })();
-  }, []);
+  }, [position]);
 
   if (!position) return <div className="text-sm text-neutral-500">Locating…</div>;
 
